@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TG Clone — Online</title>
+<script src="https://jsdelivr.net"></script>
+
+<script>
+  // ========================================================
+  // ВСТАВЬТЕ ВАШИ КЛЮЧИ ИЗ SUPABASE ПРЯМО СЮДА (ВНУТРЬ КАВЫЧЕК):
+  // ========================================================
+  const SUPABASE_URL = 'https://sixwwimiuidrhbvhqdyk.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_XygLnWbj6-Oq7tY7B0HUig_Q6FIuCTn';
+  // ========================================================
+</script>
+
+<style>
+  :root {
+    --bg: #0e1621; --sidebar: #17212b; --header: #17212b;
+    --msg-out: #2b5278; --msg-in: #182533; --accent: #5288c1;
+    --text: #f5f5f5; --subtext: #7f91a4; --star: #ffb703; --admin: #e63946;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); height: 100vh; display: flex; justify-content: center; align-items: center; overflow: hidden; }
+
+  #auth-screen {
+    background: var(--sidebar); padding: 30px; border-radius: 16px; width: 90%; max-width: 380px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5); text-align: center;
+  }
+  #auth-screen h2 { margin-bottom: 8px; color: var(--accent); }
+  #auth-screen p { font-size: 13px; color: var(--subtext); margin-bottom: 20px; }
+  .input-group { margin-bottom: 12px; text-align: left; }
+  .input-group label { display: block; font-size: 12px; color: var(--subtext); margin-bottom: 4px; }
+  input, select {
+    width: 100%; padding: 11px 14px; border-radius: 10px; border: 1px solid #242f3d;
+    background: #242f3d; color: var(--text); font-size: 14px; outline: none;
+  }
+  input:focus { border-color: var(--accent); }
+  button {
+    width: 100%; padding: 12px; border: none; border-radius: 10px; background: var(--accent);
+    color: #fff; font-weight: 600; font-size: 15px; cursor: pointer; transition: 0.2s;
+  }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  .error { color: #ff6b6b; font-size: 13px; margin-bottom: 10px; min-height: 18px; }
+  .switch-auth { margin-top: 14px; font-size: 13px; color: var(--subtext); cursor: pointer; text-decoration: underline; }
+
+  #app { display: none; width: 100%; height: 100vh; max-width: 1200px; background: var(--bg); border-left: 1px solid #1f2c3a; border-right: 1px solid #1f2c3a; }
+  .sidebar { width: 320px; background: var(--sidebar); border-right: 1px solid #0e1621; display: flex; flex-direction: column; }
+  .profile-bar { padding: 15px; border-bottom: 1px solid #0e1621; display: flex; justify-content: space-between; align-items: center; }
+  .user-info h4 { font-size: 15px; display: flex; align-items: center; gap: 6px; }
+  .badge-admin { background: var(--admin); font-size: 10px; padding: 2px 6px; border-radius: 4px; text-transform: uppercase; }
+  .user-info span { font-size: 12px; color: var(--subtext); }
+  .star-balance { background: rgba(255, 183, 3, 0.15); color: var(--star); padding: 6px 10px; border-radius: 20px; font-weight: bold; font-size: 14px; }
+
+  .nav-tabs { display: flex; flex-direction: column; padding: 10px; gap: 6px; flex: 1; overflow-y: auto; }
+  .nav-btn { background: transparent; text-align: left; padding: 12px 14px; border-radius: 10px; color: var(--text); font-weight: 500; display: flex; align-items: center; gap: 10px; }
+  .nav-btn:hover, .nav-btn.active { background: #242f3d; }
+  .nav-btn.admin-tab { color: #ff8fa3; border: 1px dashed rgba(230, 57, 70, 0.4); }
+  .logout-btn { margin: 10px; background: #242f3d; color: #ff6b6b; font-size: 13px; padding: 10px; }
+
+  .main-area { flex: 1; display: flex; flex-direction: column; background: var(--bg); }
+  .top-header { height: 56px; background: var(--header); padding: 0 20px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #0e1621; }
+  .tab-content { display: none; flex: 1; flex-direction: column; overflow: hidden; }
+  .tab-content.active { display: flex; }
+
+  #chat-messages { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+  .msg { max-width: 70%; padding: 10px 14px; border-radius: 12px; background: var(--msg-in); align-self: flex-start; }
+  .msg.out { background: var(--msg-out); align-self: flex-end; }
+  .msg-sender { font-size: 12px; font-weight: bold; color: #64b5f6; margin-bottom: 4px; display: flex; align-items: center; gap: 5px; }
+  .msg-text { font-size: 14px; line-height: 1.4; word-break: break-word; }
+  .msg-gift { background: linear-gradient(135deg, #2b5278, #5e35b1); border: 1px solid var(--star); padding: 12px; border-radius: 12px; text-align: center; }
+  .msg-time { font-size: 10px; color: var(--subtext); text-align: right; margin-top: 4px; }
+  .chat-input-area { padding: 12px 16px; background: var(--header); display: flex; gap: 10px; }
+  .chat-input-area button { width: auto; padding: 0 20px; }
+
+  .clicker-box { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 20px; }
+  .big-star-btn {
+    width: 170px; height: 170px; border-radius: 50%; background: radial-gradient(circle, #ffd166, #f77f00);
+    border: 6px solid #fff3b0; font-size: 70px; display: flex; justify-content: center; align-items: center;
+    cursor: pointer; box-shadow: 0 0 40px rgba(255, 183, 3, 0.4); transition: transform 0.08s; user-select: none;
+  }
+  .big-star-btn:active { transform: scale(0.92); }
+  .float-plus { position: fixed; color: var(--star); font-weight: bold; font-size: 20px; pointer-events: none; animation: floatUp 0.8s ease-out forwards; }
+  @keyframes floatUp { 0% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-60px); } }
+
+  .scroll-area { padding: 20px; overflow-y: auto; flex: 1; }
+  .gifts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-top: 15px; }
+  .gift-card { background: var(--sidebar); padding: 15px; border-radius: 12px; text-align: center; border: 1px solid #242f3d; }
+  .gift-icon { font-size: 42px; margin-bottom: 8px; }
+  .gift-price { color: var(--star); font-weight: bold; margin: 6px 0 10px; font-size: 14px; }
+  .my-gifts-list { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+  .owned-gift { background: #242f3d; padding: 8px 12px; border-radius: 10px; font-size: 13px; display: flex; align-items: center; gap: 6px; }
+
+  .admin-panel-box { background: var(--sidebar); padding: 20px; border-radius: 12px; margin-bottom: 20px; border: 1px solid rgba(230,57,70,0.3); }
+  .admin-panel-box h3 { color: #ff8fa3; margin-bottom: 14px; }
+  .row { display: flex; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+  .row > * { flex: 1; min-width: 140px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+  th, td { padding: 10px; text-align: left; border-bottom: 1px solid #242f3d; }
+  th { color: var(--subtext); }
+
+  @media (max-width: 700px) {
+    #app { flex-direction: column; }
+    .sidebar { width: 100%; height: auto; border-right: none; border-bottom: 1px solid #0e1621; }
+    .nav-tabs { flex-direction: row; overflow-x: auto; padding: 6px; }
+    .nav-btn { white-space: nowrap; padding: 8px 12px; font-size: 13px; }
+    .logout-btn { margin: 0 6px; padding: 6px 10px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="auth-screen">
+  <h2 id="auth-title">Регистрация в TG</h2>
+  <p id="auth-subtitle">Первый пользователь (или @admin) становится Админом</p>
+  <div class="error" id="auth-error"></div>
+
+  <div class="input-group" id="name-group">
+    <label>Ваше имя</label>
+    <input type="text" id="reg-name" placeholder="Например: Алексей">
+  </div>
+  <div class="input-group">
+    <label>Юзернейм (уникальный)</label>
+    <input type="text" id="auth-username" placeholder="username (латиницей, без @)">
+  </div>
+  <div class="input-group">
+    <label>Пароль</label>
+    <input type="password" id="auth-pass" placeholder="••••••">
+  </div>
+
+  <button id="auth-submit" onclick="handleAuth()">Создать аккаунт</button>
+  <div class="switch-auth" id="auth-switch" onclick="toggleAuthMode()">Уже есть аккаунт? Войти</div>
+</div>
+
+<div id="app">
+  <div class="sidebar">
+    <div class="profile-bar">
+      <div class="user-info">
+        <h4 id="ui-name">Имя</h4>
+        <span id="ui-username">@username</span>
+      </div>
+      <div class="star-balance">⭐ <span id="ui-stars">0.0</span></div>
+    </div>
+
+    <div class="nav-tabs">
+      <button class="nav-btn active" onclick="switchTab('chat', this)">💬 Общий чат</button>
+      <button class="nav-btn" onclick="switchTab('clicker', this)">⭐ Кликер звёзд</button>
+      <button class="nav-btn" onclick="switchTab('gifts', this)">🎁 Подарки</button>
+      <button class="nav-btn" onclick="switchTab('profile', this)">👤 Профиль</button>
+      <button class="nav-btn admin-tab" id="nav-admin" style="display:none;" onclick="switchTab('admin', this)">🛡 Админ-панель</button>
+    </div>
+
+    <button class="logout-btn" onclick="logout()">Выйти из аккаунта</button>
+  </div>
+
+  <div class="main-area">
+    <div class="top-header">
+      <strong id="header-title">💬 Общий чат</strong>
+      <span style="font-size:12px; color:var(--subtext);" id="online-count">Онлайн</span>
+    </div>
+
+    <div id="tab-chat" class="tab-content active">
+      <div id="chat-messages"></div>
+      <div class="chat-input-area">
+        <input type="text" id="msg-input" placeholder="Написать сообщение..." onkeypress="if(event.key==='Enter') sendMessage()">
+        <button onclick="sendMessage()">Отправить</button>
+      </div>
+    </div>
+
+    <div id="tab-clicker" class="tab-content">
+      <div class="clicker-box">
+        <h2 style="margin-bottom:8px;">Зарабатывай звёзды!</h2>
+        <p style="color:var(--subtext); margin-bottom:25px;">1 клик = <strong>+0.1 ⭐</strong></p>
