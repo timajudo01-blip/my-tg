@@ -4,14 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TG Clone — Online</title>
-<script src="https://jsdelivr.net"></script>
 
 <script>
   // ========================================================
   // ВСТАВЬТЕ ВАШИ КЛЮЧИ ИЗ SUPABASE ПРЯМО СЮДА (ВНУТРЬ КАВЫЧЕК):
   // ========================================================
-  const SUPABASE_URL = 'https://sixwwimiuidrhbvhqdyk.supabase.co';
-  const SUPABASE_KEY = 'sb_publishable_XygLnWbj6-Oq7tY7B0HUig_Q6FIuCTn';
+  const SUPABASE_URL = 'ВАШ_PROJECT_URL';
+  const SUPABASE_KEY = 'ВАШ_ANON_PUBLIC_KEY';
   // ========================================================
 </script>
 
@@ -129,7 +128,7 @@
     <input type="password" id="auth-pass" placeholder="••••••">
   </div>
 
-  <button id="auth-submit" onclick="handleAuth()">Создать аккаунт</button>
+  <button type="button" id="auth-submit" onclick="handleAuth()">Создать аккаунт</button>
   <div class="switch-auth" id="auth-switch" onclick="toggleAuthMode()">Уже есть аккаунт? Войти</div>
 </div>
 
@@ -144,14 +143,14 @@
     </div>
 
     <div class="nav-tabs">
-      <button class="nav-btn active" onclick="switchTab('chat', this)">💬 Общий чат</button>
-      <button class="nav-btn" onclick="switchTab('clicker', this)">⭐ Кликер звёзд</button>
-      <button class="nav-btn" onclick="switchTab('gifts', this)">🎁 Подарки</button>
-      <button class="nav-btn" onclick="switchTab('profile', this)">👤 Профиль</button>
-      <button class="nav-btn admin-tab" id="nav-admin" style="display:none;" onclick="switchTab('admin', this)">🛡 Админ-панель</button>
+      <button type="button" class="nav-btn active" onclick="switchTab('chat', this)">💬 Общий чат</button>
+      <button type="button" class="nav-btn" onclick="switchTab('clicker', this)">⭐ Кликер звёзд</button>
+      <button type="button" class="nav-btn" onclick="switchTab('gifts', this)">🎁 Подарки</button>
+      <button type="button" class="nav-btn" onclick="switchTab('profile', this)">👤 Профиль</button>
+      <button type="button" class="nav-btn admin-tab" id="nav-admin" style="display:none;" onclick="switchTab('admin', this)">🛡 Админ-панель</button>
     </div>
 
-    <button class="logout-btn" onclick="logout()">Выйти из аккаунта</button>
+    <button type="button" class="logout-btn" onclick="logout()">Выйти из аккаунта</button>
   </div>
 
   <div class="main-area">
@@ -164,7 +163,7 @@
       <div id="chat-messages"></div>
       <div class="chat-input-area">
         <input type="text" id="msg-input" placeholder="Написать сообщение..." onkeypress="if(event.key==='Enter') sendMessage()">
-        <button onclick="sendMessage()">Отправить</button>
+        <button type="button" onclick="sendMessage()">Отправить</button>
       </div>
     </div>
 
