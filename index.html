@@ -4,16 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TG Clone — Online</title>
-
-<script>
-  // ========================================================
-  // ВСТАВЬТЕ ВАШИ КЛЮЧИ ИЗ SUPABASE ПРЯМО СЮДА (ВНУТРЬ КАВЫЧЕК):
-  // ========================================================
-  const SUPABASE_URL = 'https://sixwwimiuidrhbvhqdyk.supabase.co';
-  const SUPABASE_KEY = 'sb_publishable_XygLnWbj6-Oq7tY7B0HUig_Q6FIuCTn';
-  // ========================================================
-</script>
-
 <style>
   :root {
     --bg: #0e1621; --sidebar: #17212b; --header: #17212b;
@@ -41,7 +31,7 @@
     color: #fff; font-weight: 600; font-size: 15px; cursor: pointer; transition: 0.2s;
   }
   button:disabled { opacity: 0.5; cursor: not-allowed; }
-  .error { color: #ff6b6b; font-size: 13px; margin-bottom: 10px; min-height: 18px; }
+  .error { color: #ff6b6b; font-size: 13px; margin-bottom: 10px; min-height: 18px; word-break: break-word; }
   .switch-auth { margin-top: 14px; font-size: 13px; color: var(--subtext); cursor: pointer; text-decoration: underline; }
 
   #app { display: none; width: 100%; height: 100vh; max-width: 1200px; background: var(--bg); border-left: 1px solid #1f2c3a; border-right: 1px solid #1f2c3a; }
@@ -128,8 +118,8 @@
     <input type="password" id="auth-pass" placeholder="••••••">
   </div>
 
-  <button type="button" id="auth-submit" onclick="handleAuth()">Создать аккаунт</button>
-  <div class="switch-auth" id="auth-switch" onclick="toggleAuthMode()">Уже есть аккаунт? Войти</div>
+  <button type="button" id="auth-submit">Создать аккаунт</button>
+  <div class="switch-auth" id="auth-switch">Уже есть аккаунт? Войти</div>
 </div>
 
 <div id="app">
@@ -143,14 +133,14 @@
     </div>
 
     <div class="nav-tabs">
-      <button type="button" class="nav-btn active" onclick="switchTab('chat', this)">💬 Общий чат</button>
-      <button type="button" class="nav-btn" onclick="switchTab('clicker', this)">⭐ Кликер звёзд</button>
-      <button type="button" class="nav-btn" onclick="switchTab('gifts', this)">🎁 Подарки</button>
-      <button type="button" class="nav-btn" onclick="switchTab('profile', this)">👤 Профиль</button>
-      <button type="button" class="nav-btn admin-tab" id="nav-admin" style="display:none;" onclick="switchTab('admin', this)">🛡 Админ-панель</button>
+      <button type="button" class="nav-btn active" data-tab="chat">💬 Общий чат</button>
+      <button type="button" class="nav-btn" data-tab="clicker">⭐ Кликер звёзд</button>
+      <button type="button" class="nav-btn" data-tab="gifts">🎁 Подарки</button>
+      <button type="button" class="nav-btn" data-tab="profile">👤 Профиль</button>
+      <button type="button" class="nav-btn admin-tab" id="nav-admin" style="display:none;" data-tab="admin">🛡 Админ-панель</button>
     </div>
 
-    <button type="button" class="logout-btn" onclick="logout()">Выйти из аккаунта</button>
+    <button type="button" class="logout-btn" id="logout-btn">Выйти из аккаунта</button>
   </div>
 
   <div class="main-area">
@@ -162,8 +152,8 @@
     <div id="tab-chat" class="tab-content active">
       <div id="chat-messages"></div>
       <div class="chat-input-area">
-        <input type="text" id="msg-input" placeholder="Написать сообщение..." onkeypress="if(event.key==='Enter') sendMessage()">
-        <button type="button" onclick="sendMessage()">Отправить</button>
+        <input type="text" id="msg-input" placeholder="Написать сообщение...">
+        <button type="button" id="send-msg-btn">Отправить</button>
       </div>
     </div>
 
@@ -171,3 +161,14 @@
       <div class="clicker-box">
         <h2 style="margin-bottom:8px;">Зарабатывай звёзды!</h2>
         <p style="color:var(--subtext); margin-bottom:25px;">1 клик = <strong>+0.1 ⭐</strong></p>
+        <div class="big-star-btn" id="star-click-btn">⭐</div>
+        <div style="margin-top:25px; font-size:22px; font-weight:bold; color:var(--star);">
+          Баланс: <span id="clicker-balance">0.0</span> ⭐
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-gifts" class="tab-content">
+      <div class="scroll-area">
+        <h3>Отправить подарок пользователю</h3>
+        <p style="font-size:13px; color:var(--subtext); margin: 4px 0 12px;">Введите @username получателя и выберите подарок:</p>
