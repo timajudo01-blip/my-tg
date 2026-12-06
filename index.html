@@ -3,139 +3,261 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TG Clone — Online</title>
+<title>TG Clone</title>
 <style>
-  :root {
-    --bg: #0e1621; --sidebar: #17212b; --header: #17212b;
-    --msg-out: #2b5278; --msg-in: #182533; --accent: #5288c1;
-    --text: #f5f5f5; --subtext: #7f91a4; --star: #ffb703; --admin: #e63946;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  body { background: var(--bg); color: var(--text); height: 100vh; display: flex; justify-content: center; align-items: center; overflow: hidden; }
-  #auth-screen { background: var(--sidebar); padding: 30px; border-radius: 16px; width: 90%; max-width: 380px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); text-align: center; }
-  #auth-screen h2 { margin-bottom: 8px; color: var(--accent); }
-  #auth-screen p { font-size: 13px; color: var(--subtext); margin-bottom: 20px; }
-  .input-group { margin-bottom: 12px; text-align: left; }
-  .input-group label { display: block; font-size: 12px; color: var(--subtext); margin-bottom: 4px; }
-  input, select { width: 100%; padding: 11px 14px; border-radius: 10px; border: 1px solid #242f3d; background: #242f3d; color: var(--text); font-size: 14px; outline: none; }
-  button { width: 100%; padding: 12px; border: none; border-radius: 10px; background: var(--accent); color: #fff; font-weight: 600; font-size: 15px; cursor: pointer; }
-  button:disabled { opacity: 0.5; }
-  .error { color: #ff6b6b; font-size: 13px; margin-bottom: 10px; min-height: 18px; word-break: break-word; }
-  .switch-auth { margin-top: 14px; font-size: 13px; color: var(--subtext); cursor: pointer; text-decoration: underline; }
-  #app { display: none; width: 100%; height: 100vh; max-width: 1200px; background: var(--bg); }
-  .sidebar { width: 320px; background: var(--sidebar); border-right: 1px solid #0e1621; display: flex; flex-direction: column; }
-  .profile-bar { padding: 15px; border-bottom: 1px solid #0e1621; display: flex; justify-content: space-between; align-items: center; }
-  .badge-admin { background: var(--admin); font-size: 10px; padding: 2px 6px; border-radius: 4px; }
-  .star-balance { background: rgba(255, 183, 3, 0.15); color: var(--star); padding: 6px 10px; border-radius: 20px; font-weight: bold; font-size: 14px; }
-  .nav-tabs { display: flex; flex-direction: column; padding: 10px; gap: 6px; flex: 1; }
-  .nav-btn { background: transparent; text-align: left; padding: 12px 14px; border-radius: 10px; color: var(--text); }
-  .nav-btn.active { background: #242f3d; }
-  .nav-btn.admin-tab { color: #ff8fa3; border: 1px dashed rgba(230, 57, 70, 0.4); }
-  .logout-btn { margin: 10px; background: #242f3d; color: #ff6b6b; font-size: 13px; padding: 10px; }
-  .main-area { flex: 1; display: flex; flex-direction: column; }
-  .top-header { height: 56px; background: var(--header); padding: 0 20px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #0e1621; }
-  .tab-content { display: none; flex: 1; flex-direction: column; overflow: hidden; }
-  .tab-content.active { display: flex; }
-  #chat-messages { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
-  .msg { max-width: 70%; padding: 10px 14px; border-radius: 12px; background: var(--msg-in); align-self: flex-start; }
-  .msg.out { background: var(--msg-out); align-self: flex-end; }
-  .msg-sender { font-size: 12px; font-weight: bold; color: #64b5f6; margin-bottom: 4px; }
-  .msg-gift { background: linear-gradient(135deg, #2b5278, #5e35b1); border: 1px solid var(--star); padding: 12px; border-radius: 12px; text-align: center; }
-  .msg-time { font-size: 10px; color: var(--subtext); text-align: right; margin-top: 4px; }
-  .chat-input-area { padding: 12px 16px; background: var(--header); display: flex; gap: 10px; }
-  .chat-input-area button { width: auto; padding: 0 20px; }
-  .clicker-box { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
-  .big-star-btn { width: 170px; height: 170px; border-radius: 50%; background: radial-gradient(circle, #ffd166, #f77f00); border: 6px solid #fff3b0; font-size: 70px; display: flex; justify-content: center; align-items: center; cursor: pointer; user-select: none; }
-  .big-star-btn:active { transform: scale(0.92); }
-  .float-plus { position: fixed; color: var(--star); font-weight: bold; font-size: 20px; pointer-events: none; animation: floatUp 0.8s ease-out forwards; }
-  @keyframes floatUp { 0% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-60px); } }
-  .scroll-area { padding: 20px; overflow-y: auto; flex: 1; }
-  .gifts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-top: 15px; }
-  .gift-card { background: var(--sidebar); padding: 15px; border-radius: 12px; text-align: center; }
-  .my-gifts-list { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
-  .owned-gift { background: #242f3d; padding: 8px 12px; border-radius: 10px; font-size: 13px; display: flex; align-items: center; gap: 6px; }
-  .admin-panel-box { background: var(--sidebar); padding: 20px; border-radius: 12px; margin-bottom: 20px; }
-  .row { display: flex; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
-  .row > * { flex: 1; min-width: 140px; }
-  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
-  th, td { padding: 10px; text-align: left; border-bottom: 1px solid #242f3d; }
-  @media (max-width: 700px) {
-    #app { flex-direction: column; }
-    .sidebar { width: 100%; height: auto; }
-    .nav-tabs { flex-direction: row; overflow-x: auto; padding: 6px; }
-    .nav-btn { white-space: nowrap; padding: 8px 12px; font-size: 13px; }
-  }
+  :root { --bg:#0e1621; --sb:#17212b; --out:#2b5278; --in:#182533; --ac:#5288c1; --tx:#f5f5f5; --sub:#7f91a4; --st:#ffb703; --adm:#e63946; }
+  * { box-sizing:border-box; margin:0; padding:0; font-family:sans-serif; }
+  body { background:var(--bg); color:var(--tx); height:100vh; display:flex; justify-content:center; align-items:center; overflow:hidden; }
+  #auth-screen { background:var(--sb); padding:28px; border-radius:16px; width:90%; max-width:360px; text-align:center; }
+  input, select { width:100%; padding:11px; margin:6px 0 12px; border-radius:10px; border:1px solid #242f3d; background:#242f3d; color:var(--tx); outline:none; }
+  button { width:100%; padding:12px; border:none; border-radius:10px; background:var(--ac); color:#fff; font-weight:bold; cursor:pointer; }
+  .err { color:#ff6b6b; font-size:13px; margin:8px 0; min-height:18px; }
+  .link { margin-top:12px; font-size:13px; color:var(--sub); cursor:pointer; text-decoration:underline; }
+  #app { display:none; width:100%; height:100vh; max-width:1100px; background:var(--bg); }
+  .sidebar { width:280px; background:var(--sb); border-right:1px solid #0e1621; display:flex; flex-direction:column; }
+  .pbar { padding:15px; border-bottom:1px solid #0e1621; display:flex; justify-content:space-between; align-items:center; }
+  .badge { background:var(--adm); font-size:10px; padding:2px 5px; border-radius:4px; }
+  .stars { background:rgba(255,183,3,0.15); color:var(--st); padding:5px 10px; border-radius:15px; font-weight:bold; }
+  .tabs { display:flex; flex-direction:column; padding:8px; gap:5px; flex:1; }
+  .nbtn { background:transparent; text-align:left; padding:11px; border-radius:8px; color:var(--tx); font-weight:normal; }
+  .nbtn.active { background:#242f3d; font-weight:bold; }
+  .main { flex:1; display:flex; flex-direction:column; }
+  .top { height:50px; background:var(--sb); padding:0 18px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid #0e1621; }
+  .tcont { display:none; flex:1; flex-direction:column; overflow:hidden; }
+  .tcont.active { display:flex; }
+  #msgs { flex:1; padding:15px; overflow-y:auto; display:flex; flex-direction:column; gap:8px; }
+  .msg { max-width:75%; padding:9px 13px; border-radius:12px; background:var(--in); align-self:flex-start; }
+  .msg.out { background:var(--out); align-self:flex-end; }
+  .msend { font-size:12px; font-weight:bold; color:#64b5f6; margin-bottom:3px; }
+  .mgift { background:linear-gradient(135deg,#2b5278,#5e35b1); border:1px solid var(--st); padding:10px; border-radius:10px; text-align:center; }
+  .cbox { padding:10px; background:var(--sb); display:flex; gap:8px; }
+  .cbox button { width:auto; padding:0 18px; }
+  .clicker { flex:1; display:flex; flex-direction:column; justify-content:center; align-items:center; }
+  .sbtn { width:160px; height:160px; border-radius:50%; background:radial-gradient(circle,#ffd166,#f77f00); border:5px solid #fff3b0; font-size:65px; display:flex; justify-content:center; align-items:center; cursor:pointer; user-select:none; }
+  .sbtn:active { transform:scale(0.92); }
+  .scroll { padding:18px; overflow-y:auto; flex:1; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:10px; margin-top:12px; }
+  .gcard { background:var(--sb); padding:12px; border-radius:10px; text-align:center; }
+  .abox { background:var(--sb); padding:15px; border-radius:10px; margin-bottom:15px; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; }
+  .row > * { flex:1; min-width:120px; margin:0; }
+  table { width:100%; border-collapse:collapse; margin-top:10px; font-size:13px; }
+  th, td { padding:8px; text-align:left; border-bottom:1px solid #242f3d; }
+  @media(max-width:700px){ #app{flex-direction:column;} .sidebar{width:100%;height:auto;} .tabs{flex-direction:row;overflow-x:auto;} .nbtn{white-space:nowrap;width:auto;} }
 </style>
 </head>
 <body>
-
 <div id="auth-screen">
-  <h2 id="auth-title">Регистрация в TG</h2>
-  <p id="auth-subtitle">Первый пользователь (или @admin) становится Админом</p>
-  <div class="error" id="auth-error"></div>
-  <div class="input-group" id="name-group"><label>Ваше имя</label><input type="text" id="reg-name" placeholder="Например: Алексей"></div>
-  <div class="input-group"><label>Юзернейм (латиницей)</label><input type="text" id="auth-username" placeholder="username"></div>
-  <div class="input-group"><label>Пароль</label><input type="password" id="auth-pass" placeholder="••••••"></div>
-  <button type="button" id="auth-submit">Создать аккаунт</button>
-  <div class="switch-auth" id="auth-switch">Уже есть аккаунт? Войти</div>
+  <h2 id="atitle" style="color:var(--ac)">Регистрация в TG</h2>
+  <div class="err" id="aerr"></div>
+  <input id="rname" placeholder="Ваше имя">
+  <input id="auser" placeholder="Юзернейм (латиницей, без пробелов)">
+  <input id="apass" type="password" placeholder="Пароль">
+  <button id="asubmit">Создать аккаунт</button>
+  <div class="link" id="aswitch">Уже есть аккаунт? Войти</div>
 </div>
-
 <div id="app">
   <div class="sidebar">
-    <div class="profile-bar">
-      <div><h4 id="ui-name">Имя</h4><span id="ui-username" style="font-size:12px;color:var(--subtext)">@username</span></div>
-      <div class="star-balance">⭐ <span id="ui-stars">0.0</span></div>
+    <div class="pbar">
+      <div><h4 id="uname">Имя</h4><span id="uuser" style="font-size:12px;color:var(--sub)">@user</span></div>
+      <div class="stars">⭐ <span id="ustars">0.0</span></div>
     </div>
-    <div class="nav-tabs">
-      <button type="button" class="nav-btn active" data-tab="chat">💬 Общий чат</button>
-      <button type="button" class="nav-btn" data-tab="clicker">⭐ Кликер звёзд</button>
-      <button type="button" class="nav-btn" data-tab="gifts">🎁 Подарки</button>
-      <button type="button" class="nav-btn" data-tab="profile">👤 Профиль</button>
-      <button type="button" class="nav-btn admin-tab" id="nav-admin" style="display:none;" data-tab="admin">🛡 Админ-панель</button>
+    <div class="tabs">
+      <button class="nbtn active" data-t="chat">💬 Чат</button>
+      <button class="nbtn" data-t="clicker">⭐ Кликер</button>
+      <button class="nbtn" data-t="gifts">🎁 Подарки</button>
+      <button class="nbtn" data-t="prof">👤 Профиль</button>
+      <button class="nbtn" id="nadm" style="display:none;color:#ff8fa3;" data-t="adm">🛡 Админка</button>
     </div>
-    <button type="button" class="logout-btn" id="logout-btn">Выйти</button>
+    <button id="lout" style="margin:8px;background:#242f3d;color:#ff6b6b;">Выйти</button>
   </div>
+  <div class="main">
+    <div class="top"><strong id="htitle">💬 Чат</strong><span id="ocount" style="font-size:12px;color:var(--sub)">Онлайн</span></div>
+    <div id="t-chat" class="tcont active">
+      <div id="msgs"></div>
+      <div class="cbox"><input id="minp" placeholder="Сообщение..." style="margin:0"><button id="smsg">Отправить</button></div>
+    </div>
+    <div id="t-clicker" class="tcont">
+      <div class="clicker">
+        <div class="sbtn" id="cbtn">⭐</div>
+        <h3 style="margin-top:20px;color:var(--st)">Баланс: <span id="cbal">0.0</span> ⭐ (+0.1 за клик)</h3>
+      </div>
+    </div>
+    <div id="t-gifts" class="tcont">
+      <div class="scroll"><input id="gtarget" placeholder="Юзернейм получателя (без @)"><div class="grid" id="sgrid"></div></div>
+    </div>
+    <div id="t-prof" class="tcont">
+      <div class="scroll"><h3>Мои подарки (<span id="pgcnt">0</span>)</h3><div id="pglist" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;"></div></div>
+    </div>
+    <div id="t-adm" class="tcont">
+      <div class="scroll">
+        <div class="abox"><h4>⭐ Выдать звёзды</h4><div class="row"><input id="asu" placeholder="Юзернейм"><input id="asa" type="number" step="0.1" placeholder="Кол-во"><button id="asb">Выдать</button></div></div>
+        <div class="abox"><h4>🎁 Выдать подарок</h4><div class="row"><input id="agu" placeholder="Юзернейм"><select id="ags"></select><button id="agb">Выдать</button></div></div>
+        <div class="abox"><h4>👥 Пользователи</h4><table><thead><tr><th>Имя</th><th>Юзер</th><th>Роль</th><th>⭐</th><th>🎁</th></tr></thead><tbody id="aut"></tbody></table></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const URL_SB = 'https://supabase.co';
+const KEY_SB = 'sb_publishable_XygLnWbj6-Oq7tY7B0HUig_Q6FIuCTn';
+const GIFTS = [{id:'h',i:'💝',n:'Сердце',p:1.5},{id:'b',i:'🧸',n:'Мишка',p:3},{id:'r',i:'🌹',n:'Роза',p:5},{id:'c',i:'🎂',n:'Торт',p:10},{id:'k',i:'🚀',n:'Ракета',p:25},{id:'d',i:'💎',n:'Алмаз',p:50},{id:'w',i:'👑',n:'Корона',p:100}];
+let me = null, loginMode = false, st = null, lastId = 0;
+const cln = s => s.trim().toLowerCase().replace(/^@+/,'').replace(/[^a-z0-9_]/g,'');
 
-  <div class="main-area">
-    <div class="top-header"><strong id="header-title">💬 Общий чат</strong><span style="font-size:12px;color:var(--subtext);" id="online-count">Онлайн</span></div>
-    <div id="tab-chat" class="tab-content active">
-      <div id="chat-messages"></div>
-      <div class="chat-input-area"><input type="text" id="msg-input" placeholder="Написать сообщение..."><button type="button" id="send-msg-btn">Отправить</button></div>
-    </div>
-    <div id="tab-clicker" class="tab-content">
-      <div class="clicker-box">
-        <h2>Зарабатывай звёзды!</h2>
-        <p style="color:var(--subtext);margin:10px 0 25px;">1 клик = <strong>+0.1 ⭐</strong></p>
-        <div class="big-star-btn" id="star-click-btn">⭐</div>
-        <div style="margin-top:25px;font-size:22px;font-weight:bold;color:var(--star);">Баланс: <span id="clicker-balance">0.0</span> ⭐</div>
-      </div>
-    </div>
-    <div id="tab-gifts" class="tab-content">
-      <div class="scroll-area">
-        <h3>Отправить подарок</h3>
-        <input type="text" id="gift-target" placeholder="Юзернейм получателя (без @)" style="margin:10px 0;">
-        <div class="gifts-grid" id="shop-grid"></div>
-      </div>
-    </div>
-    <div id="tab-profile" class="tab-content">
-      <div class="scroll-area">
-        <div style="background:var(--sidebar);padding:20px;border-radius:12px;margin-bottom:20px;">
-          <h3 id="prof-name">Имя</h3>
-          <p style="color:var(--subtext);" id="prof-user">@username</p>
-          <p style="color:var(--star);font-weight:bold;margin-top:8px;">Баланс: ⭐ <span id="prof-stars">0.0</span></p>
-        </div>
-        <h3>Мои подарки (<span id="prof-gifts-count">0</span>)</h3>
-        <div class="my-gifts-list" id="prof-gifts-list"></div>
-      </div>
-    </div>
-    <div id="tab-admin" class="tab-content">
-      <div class="scroll-area">
-        <div class="admin-panel-box">
-          <h3>⭐ Выдать звёзды</h3>
-          <div class="row"><input type="text" id="adm-star-user" placeholder="Юзернейм"><input type="number" step="0.1" id="adm-star-amount" placeholder="Кол-во"><button type="button" id="adm-star-btn">Выдать</button></div>
-        </div>
-        <div class="admin-panel-box">
-          <h3>🎁 Выдать подарок бесплатно</h3>
-          <div class="row"><input type="text" id="adm-gift-user" placeholder="Юзернейм"><select id="adm-gift-select"></select><button type="button" id="adm-gift-btn">Выдать</button></div>
-        </div>
-        <div class="admin-panel-box">
+async function req(p, m='GET', b=null, h={}) {
+  const res = await fetch(`${URL_SB}/rest/v1/${p}`, {
+    method: m,
+    headers: { 'apikey': KEY_SB, 'Content-Type': 'application/json', ...h },
+    body: b ? JSON.stringify(b) : null
+  });
+  const t = await res.text();
+  const d = t ? JSON.parse(t) : null;
+  if (!res.ok) throw new Error(d?.message || 'Ошибка ' + res.status);
+  return d;
+}
+
+document.getElementById('aswitch').onclick = () => {
+  loginMode = !loginMode;
+  document.getElementById('aerr').innerText = '';
+  document.getElementById('atitle').innerText = loginMode ? 'Вход в TG' : 'Регистрация в TG';
+  document.getElementById('rname').style.display = loginMode ? 'none' : 'block';
+  document.getElementById('asubmit').innerText = loginMode ? 'Войти' : 'Создать аккаунт';
+  document.getElementById('aswitch').innerText = loginMode ? 'Создать аккаунт' : 'Уже есть аккаунт? Войти';
+};
+
+document.getElementById('asubmit').onclick = async () => {
+  const err = document.getElementById('aerr'), btn = document.getElementById('asubmit');
+  err.innerText = '';
+  const u = cln(document.getElementById('auser').value), p = document.getElementById('apass').value.trim();
+  if (u.length < 3) return err.innerText = 'Юзернейм от 3 лат. букв/цифр!';
+  if (!p) return err.innerText = 'Введите пароль!';
+  btn.disabled = true; btn.innerText = 'Загрузка...';
+  try {
+    if (loginMode) {
+      const r = await req(`tg_users?username=eq.${u}&select=*`);
+      if (!r?.length || r[0].pass !== p) throw new Error('Неверный логин или пароль!');
+      me = r[0];
+    } else {
+      const n = document.getElementById('rname').value.trim();
+      if (!n) throw new Error('Введите имя!');
+      const ex = await req(`tg_users?username=eq.${u}&select=username`);
+      if (ex?.length) throw new Error(`@${u} уже занят!`);
+      const all = await req('tg_users?select=username');
+      const adm = (!all?.length) || u === 'admin';
+      const nu = { username:u, name:n, pass:p, stars:adm?100:0, is_admin:adm, gifts:[] };
+      const cr = await req('tg_users', 'POST', nu, {'Prefer':'return=representation'});
+      me = cr?.[0] || nu;
+    }
+    localStorage.setItem('tg_u', me.username);
+    start();
+  } catch (e) { err.innerText = e.message; }
+  btn.disabled = false; btn.innerText = loginMode ? 'Войти' : 'Создать аккаунт';
+};
+
+document.getElementById('lout').onclick = () => { localStorage.removeItem('tg_u'); location.reload(); };
+
+async function start() {
+  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+  if (me.is_admin) document.getElementById('nadm').style.display = 'block';
+  const sg = document.getElementById('sgrid'), ags = document.getElementById('ags');
+  sg.innerHTML = ''; ags.innerHTML = '';
+  GIFTS.forEach(g => {
+    sg.innerHTML += `<div class="gcard"><div style="font-size:36px">${g.i}</div><b>${g.n}</b><div style="color:var(--st);margin:5px 0">⭐ ${g.p}</div><button onclick="buy('${g.id}')">Подарить</button></div>`;
+    ags.innerHTML += `<option value="${g.id}">${g.i} ${g.n}</option>`;
+  });
+  upd(); await sync(); setInterval(sync, 2500);
+}
+
+async function sync() {
+  try {
+    const u = await req(`tg_users?username=eq.${me.username}&select=*`);
+    if (u?.length && !st) { me = u[0]; upd(); }
+    const ms = await req(`tg_messages?id=gt.${lastId}&order=id.asc&limit=100`);
+    ms?.forEach(m => {
+      const box = document.getElementById('msgs'), d = document.createElement('div');
+      d.className = `msg ${m.username===me.username?'out':''}`;
+      d.innerHTML = m.is_gift ? `<div class="mgift">${m.text}</div>` : `<div class="msend">${m.sender} (@${m.username}) ${m.is_admin?'<span class="badge">Admin</span>':''}</div>${m.text}`;
+      box.appendChild(d); box.scrollTop = box.scrollHeight;
+      if (m.id > lastId) lastId = m.id;
+    });
+  } catch (e) {}
+}
+
+function upd() {
+  const s = Number(me.stars).toFixed(1);
+  document.getElementById('uname').innerHTML = `${me.name} ${me.is_admin?'<span class="badge">Admin</span>':''}`;
+  document.getElementById('uuser').innerText = '@' + me.username;
+  document.getElementById('ustars').innerText = s;
+  document.getElementById('cbal').innerText = s;
+  const g = me.gifts || [];
+  document.getElementById('pgcnt').innerText = g.length;
+  document.getElementById('pglist').innerHTML = g.map(x => `<div style="background:#242f3d;padding:8px;border-radius:8px">${x.icon} <b>${x.name}</b> (от @${x.from})</div>`).join('') || 'Нет подарков';
+}
+
+document.querySelectorAll('.nbtn').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tcont,.nbtn').forEach(x => x.classList.remove('active'));
+  document.getElementById('t-' + b.dataset.t).classList.add('active');
+  b.classList.add('active');
+  document.getElementById('htitle').innerText = b.innerText;
+  if (b.dataset.t === 'adm') loadAdm();
+});
+
+document.getElementById('cbtn').onclick = () => {
+  me.stars = Math.round((Number(me.stars) + 0.1) * 10) / 10; upd();
+  clearTimeout(st);
+  st = setTimeout(async () => { await req(`tg_users?username=eq.${me.username}`, 'PATCH', {stars:me.stars}); st = null; }, 500);
+};
+
+async function send() {
+  const i = document.getElementById('minp'), t = i.value.trim(); if (!t) return; i.value = '';
+  await req('tg_messages', 'POST', { sender:me.name, username:me.username, is_admin:me.is_admin, text:t, time:'', is_gift:false });
+  sync();
+}
+document.getElementById('smsg').onclick = send;
+document.getElementById('minp').onkeypress = e => { if (e.key === 'Enter') send(); };
+
+async function buy(id) {
+  const t = cln(document.getElementById('gtarget').value);
+  const us = await req(`tg_users?username=eq.${t}&select=*`);
+  if (!us?.length) return alert('Юзер не найден!');
+  const g = GIFTS.find(x => x.id === id);
+  if (Number(me.stars) < g.p) return alert('Мало звёзд!');
+  me.stars = Math.round((Number(me.stars) - g.p) * 10) / 10; upd();
+  await req(`tg_users?username=eq.${me.username}`, 'PATCH', {stars:me.stars});
+  await req(`tg_users?username=eq.${t}`, 'PATCH', {gifts:[...(us[0].gifts||[]), {icon:g.i, name:g.n, from:me.username}]});
+  await req('tg_messages', 'POST', { sender:me.name, username:me.username, is_admin:me.is_admin, is_gift:true, time:'', text:`${g.i} <b>@${me.username}</b> подарил <b>${g.n}</b> пользователю <b>@${t}</b>!` });
+  sync(); alert('Отправлено!');
+}
+
+document.getElementById('asb').onclick = async () => {
+  const t = cln(document.getElementById('asu').value), a = parseFloat(document.getElementById('asa').value);
+  const us = await req(`tg_users?username=eq.${t}&select=*`);
+  if (!us?.length || isNaN(a)) return alert('Ошибка ввода!');
+  const ns = Math.round((Number(us[0].stars) + a) * 10) / 10;
+  await req(`tg_users?username=eq.${t}`, 'PATCH', {stars:ns});
+  if (t === me.username) { me.stars = ns; upd(); }
+  loadAdm(); alert('Выдано!');
+};
+
+document.getElementById('agb').onclick = async () => {
+  const t = cln(document.getElementById('agu').value), g = GIFTS.find(x => x.id === document.getElementById('ags').value);
+  const us = await req(`tg_users?username=eq.${t}&select=*`);
+  if (!us?.length) return alert('Не найден!');
+  await req(`tg_users?username=eq.${t}`, 'PATCH', {gifts:[...(us[0].gifts||[]), {icon:g.i, name:g.n, from:'ADMIN'}]});
+  await req('tg_messages', 'POST', { sender:'ADMIN', username:me.username, is_admin:true, is_gift:true, time:'', text:`${g.i} 🛡 <b>Админ</b> выдал <b>${g.n}</b> пользователю <b>@${t}</b>!` });
+  sync(); loadAdm(); alert('Выдано!');
+};
+
+async function loadAdm() {
+  const d = await req('tg_users?select=*');
+  document.getElementById('ocount').innerText = `Участников: ${d?.length||0}`;
+  document.getElementById('aut').innerHTML = (d||[]).map(u => `<tr><td>${u.name}</td><td>@${u.username}</td><td>${u.is_admin?'Admin':'Юзер'}</td><td>${Number(u.stars).toFixed(1)}</td><td>${(u.gifts||[]).length}</td></tr>`).join('');
+}
+
+const s = localStorage.getItem('tg_u');
+if (s) req(`tg_users?username=eq.${s}&select=*`).then(u => { if (u?.length) { me = u[0]; start(); } }).catch(()=>{});
+</script>
+</body>
+</html>
